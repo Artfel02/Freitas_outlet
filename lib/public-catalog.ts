@@ -154,6 +154,14 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
   { brand: "RVCA", model: "Sandália de duas tiras", variant: "preto", identificationEstimated: true, files: ["bfd44e49-6af3-4224-a769-1cc4cebbd3e4.jpg"] },
   { brand: "Marca a confirmar", model: "Tênis casual de couro", variant: "marrom", slug: "tenis-casual-couro-modelo-a-confirmar", identificationEstimated: true, files: ["1f33daf4-114a-434c-a088-eadbfd2f2602.jpg"] },
   { brand: "Marca a confirmar", model: "Tênis casual de couro", variant: "preto", identificationEstimated: true, files: ["d0c83a92-de65-49a1-91c6-fbd04c12f6bb.jpg"] },
+  { brand: "BOSS", model: "Tênis casual", variant: "branco", slug: "boss-tenis-casual", files: ["2eccd1c4-1011-46b8-99bb-b0389de69230.jpg", "ba7bc1e4-ec41-4246-b1cc-8ce458f5e023.jpg"] },
+  { brand: "Aramis", model: "Mocassim casual", variant: "preto", slug: "aramis-mocassim-casual", files: ["52b5a46c-d62e-4c5c-ae36-106dce9e526c.jpg"] },
+  { brand: "Marca a confirmar", model: "Mocassim casual", variant: "branco", slug: "mocassim-casual-modelo-a-confirmar", identificationEstimated: true, files: ["95680cc9-f88b-44cf-b06e-bfe5f5d9d285.jpg"] },
+  { brand: "Marca a confirmar", model: "Mocassim casual", variant: "marrom", identificationEstimated: true, files: ["98e12f52-ea39-49b4-b0d6-46b89583dc4f.jpg"] },
+  { brand: "Marca a confirmar", model: "Mocassim casual", variant: "caramelo", identificationEstimated: true, files: ["a1a52179-71e9-4957-bd94-4b852813cff7.jpg"] },
+  { brand: "Marca a confirmar", model: "Tênis casual preto", variant: "preto", slug: "tenis-casual-preto-modelo-a-confirmar", identificationEstimated: true, files: ["1e1ebead-1621-4e19-8c2e-937637b67ef4.jpg"] },
+  { brand: "Marca a confirmar", model: "Tênis casual com velcro", variant: "verde-acinzentado", slug: "tenis-casual-velcro-modelo-a-confirmar", identificationEstimated: true, files: ["a2dd5a0f-7f07-4ee8-bcf1-1d707f585a31.jpg"] },
+  { brand: "Marca a confirmar", model: "Tênis casual com elástico", variant: "rosa e caramelo", slug: "tenis-casual-elastico-modelo-a-confirmar", identificationEstimated: true, files: ["d0f968d2-28ff-4fd2-9292-96b45f5eecb8.jpg"] },
 ];
 
 export function getPublicCatalogDescription(product: PublicCatalogProduct) {
