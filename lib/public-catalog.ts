@@ -219,6 +219,7 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
   { brand: "Marca a confirmar", model: "Tênis casual de couro com amarração elástica", variant: "preto", slug: "tenis-casual-amarracao-elastica", identificationEstimated: true, files: ["1e1ebead-1621-4e19-8c2e-937637b67ef4.jpg"] },
   { brand: "Marca a confirmar", model: "Tênis casual de camurça com tira aderente", variant: "verde-acinzentado", slug: "tenis-casual-camurca-tira-aderente", identificationEstimated: true, files: ["a2dd5a0f-7f07-4ee8-bcf1-1d707f585a31.jpg"] },
   { brand: "Marca a confirmar", model: "Tênis casual de couro com elástico cruzado", variant: "rosa e caramelo", slug: "tenis-casual-elastico-cruzado", identificationEstimated: true, files: ["d0f968d2-28ff-4fd2-9292-96b45f5eecb8.jpg"] },
+
   { brand: "Osklen", model: "Ilhós", variant: "preto", slug: "osklen-ilhos", identificationEstimated: true, directory: "products", files: ["27476d83-8def-4126-b94f-046978e55ed6.jpg", "cafbc07b-dcdc-4d11-81fb-80e6b5113fd3.jpg"] },
   { brand: "Osklen", model: "Hiker TRKK", variant: "bege", slug: "osklen-hiker-trkk", identificationEstimated: true, directory: "products", files: ["40c8807f-e9e8-4308-9e51-7c8cf9caeb88.jpg", "8dfe2e13-41f8-4f18-9968-e33cc35a5829.jpg"] },
   { brand: "Osklen", model: "Hiker TRKK", variant: "cinza", slug: "osklen-hiker-trkk", identificationEstimated: true, directory: "products", files: ["ea177b0b-5b75-4df4-9c22-40f71d130d4e.jpg"] },
