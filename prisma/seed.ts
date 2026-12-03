@@ -9,6 +9,7 @@ import {
   PUBLIC_CATALOG,
   PUBLIC_CATALOG_IGNORED_FILES,
   PUBLIC_CATALOG_RETIRED_PRODUCT_SLUGS,
+  PUBLIC_PRODUCTS_IGNORED_FILES,
 } from "../lib/public-catalog";
 
 const connectionString =
@@ -96,14 +97,34 @@ try {
   const publicImages = (await readdir(resolve(process.cwd(), "public")))
     .filter((filename) => /\.(jpe?g|png)$/i.test(filename))
     .sort();
+  const publicProductImages = (
+    await readdir(resolve(process.cwd(), "public", "products"))
+  )
+    .filter((filename) => /\.(jpe?g|png)$/i.test(filename))
+    .sort();
   const groupedCatalog = getPublicCatalogProducts(publicCatalog);
-  const catalogImages = publicCatalog
-    .flatMap((item) => item.files)
+  const catalogFiles = groupedCatalog.flatMap((item) =>
+    item.variants.flatMap((variant) => variant.files),
+  );
+  const catalogImages = catalogFiles
+    .filter((file) => file.directory === "public")
+    .map((file) => file.filename)
+    .sort();
+  const catalogProductImages = catalogFiles
+    .filter((file) => file.directory === "products")
+    .map((file) => file.filename)
     .sort();
   const ignoredImages = new Set(PUBLIC_CATALOG_IGNORED_FILES);
+  const ignoredProductImages = new Set(PUBLIC_PRODUCTS_IGNORED_FILES);
   const unregisteredImages = publicImages.filter(
     (filename) =>
       !catalogImages.includes(filename) && !ignoredImages.has(filename),
+  );
+  const unregisteredProductImages = publicProductImages.filter(
+    (filename) =>
+      !catalogProductImages.includes(filename) &&
+      !catalogImages.includes(filename) &&
+      !ignoredProductImages.has(filename),
   );
   const missingImages = catalogImages.filter(
     (filename) => !publicImages.includes(filename),
@@ -111,17 +132,29 @@ try {
   const missingIgnoredImages = PUBLIC_CATALOG_IGNORED_FILES.filter(
     (filename) => !publicImages.includes(filename),
   );
+  const missingProductImages = catalogProductImages.filter(
+    (filename) => !publicProductImages.includes(filename),
+  );
+  const missingIgnoredProductImages = PUBLIC_PRODUCTS_IGNORED_FILES.filter(
+    (filename) => !publicProductImages.includes(filename),
+  );
 
   if (
     unregisteredImages.length ||
+    unregisteredProductImages.length ||
     missingImages.length ||
-    missingIgnoredImages.length
+    missingIgnoredImages.length ||
+    missingProductImages.length ||
+    missingIgnoredProductImages.length
   ) {
     throw new Error(
       `A importação de fotos não corresponde à pasta public. ` +
-        `Sem cadastro: ${unregisteredImages.join(", ")}. ` +
-        `Arquivos ausentes: ${missingImages.join(", ")}. ` +
-        `Arquivos ignorados ausentes: ${missingIgnoredImages.join(", ")}.`,
+        `Sem cadastro em public: ${unregisteredImages.join(", ")}. ` +
+        `Sem cadastro em public/products: ${unregisteredProductImages.join(", ")}. ` +
+        `Arquivos ausentes em public: ${missingImages.join(", ")}. ` +
+        `Arquivos ignorados ausentes em public: ${missingIgnoredImages.join(", ")}. ` +
+        `Arquivos ausentes em public/products: ${missingProductImages.join(", ")}. ` +
+        `Arquivos ignorados ausentes em public/products: ${missingIgnoredProductImages.join(", ")}.`,
     );
   }
 
@@ -202,8 +235,8 @@ try {
 
     let sortOrder = 0;
     for (const variant of item.variants) {
-      for (const filename of variant.files) {
-        const url = `/${filename}`;
+      for (const file of variant.files) {
+        const { filename, url } = file;
         const alt = `${item.brand} ${name} - ${variant.color}`;
         const imageData = {
           productId: importedProduct.id,

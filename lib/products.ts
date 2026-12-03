@@ -36,12 +36,15 @@ type ProductFilters = {
   limit?: number;
 };
 
-function toStoreProduct(product: Awaited<ReturnType<typeof queryProducts>>[number]): StoreProduct {
+function toStoreProduct(
+  product: Awaited<ReturnType<typeof queryProducts>>[number],
+  isPreview = false,
+): StoreProduct {
   return {
     ...product,
     price: product.price.toNumber(),
     compareAtPrice: product.compareAtPrice?.toNumber() ?? null,
-    isPreview: false,
+    isPreview,
   };
 }
 
@@ -61,9 +64,9 @@ function getPublicCatalogProducts(filters: ProductFilters = {}): StoreProduct[] 
       isPreview: true,
       category: { name: "Tênis", slug: "tenis" },
       images: item.variants.flatMap((variant, variantIndex) =>
-        variant.files.map((filename, fileIndex) => ({
-          id: `public-image-${filename}`,
-          url: `/${filename}`,
+        variant.files.map((file, fileIndex) => ({
+          id: `public-image-${file.filename}`,
+          url: file.url,
           alt: `${item.brand} ${item.name} - ${variant.color}`,
           color: variant.color,
           isPrimary: variantIndex === 0 && fileIndex === 0,
@@ -96,13 +99,19 @@ function getPublicCatalogProducts(filters: ProductFilters = {}): StoreProduct[] 
     .slice(0, filters.limit ?? 24);
 }
 
-async function queryProducts(filters: ProductFilters) {
+async function queryProducts(
+  filters: ProductFilters,
+  includeInactive = false,
+) {
   const prisma = getPrisma();
   const search = filters.search?.trim();
 
   return prisma.product.findMany({
     where: {
-      isActive: true,
+      isActive: !includeInactive,
+      ...(includeInactive
+        ? { slug: { in: groupPublicCatalog().map((product) => product.slug) } }
+        : {}),
       ...(filters.collection === "featured" ? { isFeatured: true } : {}),
       ...(filters.collection === "new" ? { isNewRelease: true } : {}),
       ...(filters.category ? { category: { slug: filters.category } } : {}),
@@ -123,7 +132,7 @@ async function queryProducts(filters: ProductFilters) {
         orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
       },
       sizes: {
-        where: { stock: { gt: 0 } },
+        ...(includeInactive ? {} : { where: { stock: { gt: 0 } } }),
         orderBy: { size: "asc" },
       },
     },
@@ -139,12 +148,17 @@ export async function getProducts(filters: ProductFilters = {}): Promise<StorePr
 
   const prisma = getPrisma();
   const products = await queryProducts(filters);
-  if (products.length) return products.map(toStoreProduct);
+  if (products.length) return products.map((product) => toStoreProduct(product));
 
   const activeProductsCount = await prisma.product.count({
     where: { isActive: true },
   });
-  return activeProductsCount ? [] : getPublicCatalogProducts(filters);
+  if (activeProductsCount) return [];
+
+  const previews = await queryProducts(filters, true);
+  return previews.length
+    ? previews.map((product) => toStoreProduct(product, true))
+    : getPublicCatalogProducts(filters);
 }
 
 export async function getProductBySlug(slug: string): Promise<StoreProduct | null> {
@@ -172,8 +186,20 @@ export async function getProductBySlug(slug: string): Promise<StoreProduct | nul
   const activeProductsCount = await prisma.product.count({
     where: { isActive: true },
   });
-  return activeProductsCount
-    ? null
+  if (activeProductsCount) return null;
+  if (!groupPublicCatalog().some((item) => item.slug === canonicalSlug)) return null;
+
+  const preview = await prisma.product.findFirst({
+    where: { slug: canonicalSlug, isActive: false },
+    include: {
+      category: { select: { name: true, slug: true } },
+      images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
+      sizes: { orderBy: { size: "asc" } },
+    },
+  });
+
+  return preview
+    ? toStoreProduct(preview, true)
     : getPublicCatalogProducts().find((item) => item.slug === canonicalSlug) ?? null;
 }
 

@@ -64,6 +64,8 @@ O checkout só aceita produtos ativos com preço positivo e estoque suficiente; 
 
 ## Validação
 
+O seed também importa as fotos de `public/products/`, agrupando-as por marca e modelo. Duplicatas e imagens de catálogo geral são ignoradas; identificações visuais incertas ficam marcadas para conferência. Os produtos importados continuam inativos, sem preço e sem estoque até a confirmação comercial. Quando o banco está configurado e ainda não há produtos ativos, a vitrine consulta esses rascunhos no banco e os exibe como prévias não compráveis; assim que houver produtos ativos, somente eles são publicados.
+
 ```powershell
 npm run lint
 npm run build

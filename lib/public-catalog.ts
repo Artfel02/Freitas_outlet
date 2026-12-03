@@ -3,14 +3,21 @@ export type PublicCatalogItem = {
   model: string;
   variant: string;
   files: string[];
+  directory?: "products";
   slug?: string;
   legacySlugs?: string[];
   identificationEstimated?: boolean;
 };
 
+export type PublicCatalogFile = {
+  filename: string;
+  url: string;
+  directory: "public" | "products";
+};
+
 export type PublicCatalogVariant = {
   color: string;
-  files: string[];
+  files: PublicCatalogFile[];
 };
 
 export type PublicCatalogProduct = {
@@ -32,14 +39,32 @@ export const PUBLIC_PRODUCT_SLUG_ALIASES: Record<string, string> = {
   "foto-45-adidas-f50-estimado": "adidas-adizero-evo-sl",
 };
 
-export const PUBLIC_CATALOG_IGNORED_FILES = ["IMG_7014.PNG"];
+export const PUBLIC_CATALOG_IGNORED_FILES = [
+  "IMG_7014.PNG",
+  "a523a1ce-eccb-4444-82de-4974abc5676e.jpg",
+  "cd13d2b9-3f17-484a-8752-ca3af84509dd.jpg",
+];
+export const PUBLIC_PRODUCTS_IGNORED_FILES = [
+  "83fb3f9a-e6a2-4cfd-be08-db813f92a639(1).jpg",
+  "IMG_7014.PNG",
+  "IMG_7684.PNG",
+];
 
 export const PUBLIC_CATALOG_RETIRED_PRODUCT_SLUGS = [
   "foto-43-adidas-selecao-variada",
   "foto-43-adidas-selecao-variada-estimado",
+  "adidas-adizero-sl",
+  "mizuno-wave-rebellion-pro-2",
+  "adidas-samba-og",
+  "adidas-casual-retro",
+  "veja-tenis-casual-v-lateral",
+  "rvca-sandalia-duas-tiras",
+  "tenis-casual-couro-modelo-a-confirmar",
 ];
 
 export const PUBLIC_CATALOG: PublicCatalogItem[] = [
+  { brand: "Adidas", model: "Adizero Adios Pro 4", variant: "cinza e vermelho", slug: "adidas-adizero-adios-pro-4", files: ["932918c8-b68e-420c-9ddc-d184dcb38bb8.jpg"] },
+  { brand: "Adidas", model: "Adizero Adios Pro 4", variant: "vermelho e preto", files: ["1aaac393-11db-4edd-a576-bacb54855d54.jpg", "21cd35e1-71d4-46d5-ac4d-3dac10737396.jpg"] },
   { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "branco e vermelho", slug: "foto-11-adidas-adizero-adios-pro-5", identificationEstimated: true, files: ["0fb86284-3054-43ca-8000-199aef681a61.jpg"] },
   { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "preto e branco", files: ["12faf687-27be-4325-a304-c9b2edc2f5bc.jpg"] },
   { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "coral e amarelo", files: ["24b04495-d46e-4c92-8d1e-ed5ddd442e10.jpg"] },
@@ -50,13 +75,14 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
   { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "cinza e coral", files: ["9b907076-cd94-4c2d-9617-d6cf3832f340.jpg"] },
   { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "branco e preto", files: ["c23d257d-cafe-4586-948b-b45974c27fe1.jpg"] },
   { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "preto e branco", files: ["c36a8c6a-b3ef-49fa-96d1-429daf7a0a41.jpg"] },
-  { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "roxo e rosa", identificationEstimated: true, files: ["4e590336-ed26-4921-b07c-9d56ce95a9dd.jpg"] },
-  { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "preto e vermelho", identificationEstimated: true, files: ["59d8964d-3b48-4479-96c2-e3e9e24a8542.jpg"] },
-  { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "preto e branco", identificationEstimated: true, files: ["5a098875-d627-4792-8eb8-e9414659c230.jpg"] },
+  { brand: "Adidas", model: "Adizero SL 2", variant: "roxo e rosa", slug: "adidas-adizero-sl-2", files: ["4e590336-ed26-4921-b07c-9d56ce95a9dd.jpg"] },
+  { brand: "Adidas", model: "Adizero Prime X3", variant: "preto e vermelho", slug: "adidas-adizero-prime-x3", files: ["59d8964d-3b48-4479-96c2-e3e9e24a8542.jpg"] },
+  { brand: "Adidas", model: "Adizero Prime X3", variant: "preto e branco", files: ["5a098875-d627-4792-8eb8-e9414659c230.jpg"] },
   { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "turquesa e verde-limão", identificationEstimated: true, files: ["8f448960-49e4-443d-844b-6b7208c9e944.jpg"] },
   { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "branco e preto", identificationEstimated: true, files: ["98f2b548-667f-49c3-8926-582cc3815990.jpg"] },
-  { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "azul, branco e amarelo", identificationEstimated: true, files: ["ac5b0ed2-8358-4134-a11e-eeb4be36a43d.jpg"] },
-  { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "sortido", identificationEstimated: true, files: ["cd13d2b9-3f17-484a-8752-ca3af84509dd.jpg"] },
+  { brand: "Nike", model: "Air Max Scorpion FK", variant: "cinza, azul e amarelo", slug: "nike-air-max-scorpion-fk", identificationEstimated: true, files: ["ac5b0ed2-8358-4134-a11e-eeb4be36a43d.jpg"] },
+  { brand: "Nike", model: "Air Zoom Alphafly 3", variant: "laranja e verde-limão", slug: "nike-air-zoom-alphafly-3", identificationEstimated: true, files: ["3eebe909-0e38-422d-8177-7be053189939.jpg"] },
+  { brand: "Nike", model: "Air Zoom Alphafly 3", variant: "branco, azul e laranja", identificationEstimated: true, files: ["5bd0ea83-8af6-4277-9e6a-68206569bfaf.jpg"] },
   {
     brand: "Adidas",
     model: "Adizero Evo SL",
@@ -92,6 +118,22 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
   { brand: "Adidas", model: "Adizero Evo SL", variant: "verde-limão", identificationEstimated: true, files: ["IMG_7155.PNG"] },
   { brand: "Adidas", model: "Adizero Evo SL", variant: "preto e verde-limão", files: ["IMG_7156.PNG"] },
   { brand: "Adidas", model: "Adizero Evo SL", variant: "branco e azul", identificationEstimated: true, files: ["IMG_7157.PNG"] },
+  { brand: "Adidas", model: "Adizero Evo SL", variant: "branco e preto", identificationEstimated: true, directory: "products", files: ["8751b0ea-6232-4d44-b8b0-4c95b15e6cbb.jpg"] },
+  { brand: "Adidas", model: "Adizero Evo SL", variant: "branco, cinza e laranja", identificationEstimated: true, directory: "products", files: ["c7bc9838-7762-493d-be51-0b920fee34f4.jpg"] },
+  { brand: "Adidas", model: "Adizero Evo SL", variant: "verde-limão e rosa", identificationEstimated: true, directory: "products", files: ["f7348919-c945-471e-8f80-9991e3ea8220.jpg"] },
+  { brand: "Adidas", model: "Adizero Evo SL", variant: "laranja e rosa", identificationEstimated: true, directory: "products", files: ["IMG_7158.PNG"] },
+  { brand: "Adidas", model: "Adizero Adios Pro 4", variant: "azul e branco", slug: "adidas-adizero-adios-pro-4", identificationEstimated: true, directory: "products", files: ["IMG_7160.PNG"] },
+  { brand: "Adidas", model: "Adizero Evo SL", variant: "branco e cinza", identificationEstimated: true, directory: "products", files: ["IMG_7167.PNG"] },
+  { brand: "Adidas", model: "Adizero Evo SL", variant: "branco e preto", identificationEstimated: true, directory: "products", files: ["IMG_7206.PNG"] },
+  { brand: "Adidas", model: "Adizero Evo SL", variant: "preto e branco", identificationEstimated: true, directory: "products", files: ["IMG_7207.PNG", "IMG_7209.PNG"] },
+  { brand: "Adidas", model: "Adizero Evo SL", variant: "marrom e branco", identificationEstimated: true, directory: "products", files: ["IMG_7210.PNG"] },
+  { brand: "Adidas", model: "Adizero Evo SL", variant: "azul-marinho e branco", identificationEstimated: true, directory: "products", files: ["IMG_7213.PNG"] },
+  { brand: "Adidas", model: "Adizero Evo SL", variant: "rosa neon", identificationEstimated: true, directory: "products", files: ["IMG_7215.PNG"] },
+  { brand: "Adidas", model: "Adizero Evo SL", variant: "branco e rosa", identificationEstimated: true, directory: "products", files: ["IMG_7216.PNG"] },
+  { brand: "Adidas", model: "Adizero Evo SL", variant: "preto e branco", identificationEstimated: true, directory: "products", files: ["IMG_7217.PNG"] },
+  { brand: "Adidas", model: "Adizero Adios Pro 4", variant: "branco, rosa e bege", slug: "adidas-adizero-adios-pro-4", identificationEstimated: true, directory: "products", files: ["IMG_7218.PNG"] },
+  { brand: "Adidas", model: "Adizero Evo SL", variant: "branco e preto", identificationEstimated: true, directory: "products", files: ["IMG_7220.PNG"] },
+  { brand: "Adidas", model: "Adizero Evo SL", variant: "preto e cinza", identificationEstimated: true, directory: "products", files: ["IMG_7221.PNG"] },
   { brand: "Adidas", model: "Adizero Drive RC", variant: "verde-limão e azul", slug: "adidas-adizero-drive-rc", files: ["05f35fcd-10de-4482-95b8-05bac3aff2b1.jpg"] },
   { brand: "Adidas", model: "Adizero Drive RC", variant: "azul e verde-limão", identificationEstimated: true, files: ["20bb7379-2abe-42a8-add6-abc6f44b3add.jpg"] },
   { brand: "Adidas", model: "Adizero Drive RC", variant: "coral e preto", files: ["2e0ec506-5181-4ec9-8842-bee937f33923.jpg"] },
@@ -107,8 +149,19 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
   { brand: "Nike", model: "Air Max", variant: "preto", files: ["IMG_6965.PNG"] },
   { brand: "Nike", model: "Air Max", variant: "azul e verde-limão", files: ["IMG_6966.PNG"] },
   { brand: "Nike", model: "Air Max", variant: "laranja", files: ["IMG_6967.PNG"] },
-  { brand: "Nike", model: "Air Max", variant: "laranja e verde-limão", identificationEstimated: true, files: ["3eebe909-0e38-422d-8177-7be053189939.jpg"] },
-  { brand: "Nike", model: "Air Max", variant: "branco, azul e laranja", identificationEstimated: true, files: ["5bd0ea83-8af6-4277-9e6a-68206569bfaf.jpg"] },
+  { brand: "Nike", model: "Air Max", variant: "marrom e dourado", identificationEstimated: true, directory: "products", files: ["5240fb04-9ee7-414e-87c5-2c3ddb617c76.jpg"] },
+  { brand: "Nike", model: "Air Max", variant: "branco e laranja", identificationEstimated: true, directory: "products", files: ["IMG_6969.PNG"] },
+  { brand: "Nike", model: "Air Max", variant: "bege e rosa", identificationEstimated: true, directory: "products", files: ["IMG_6970.PNG"] },
+  { brand: "Nike", model: "Air Max", variant: "branco e amarelo", identificationEstimated: true, directory: "products", files: ["IMG_6971.PNG"] },
+  { brand: "Nike", model: "Air Max", variant: "rosa neon", identificationEstimated: true, directory: "products", files: ["IMG_6973.PNG"] },
+  { brand: "Nike", model: "Air Max", variant: "branco e azul", identificationEstimated: true, directory: "products", files: ["IMG_6974.PNG"] },
+  { brand: "Nike", model: "Air Max", variant: "laranja e azul", identificationEstimated: true, directory: "products", files: ["IMG_6976.PNG"] },
+  { brand: "Nike", model: "Air Max", variant: "rosa", identificationEstimated: true, directory: "products", files: ["IMG_6977.PNG"] },
+  { brand: "Nike", model: "Air Max", variant: "azul-claro", identificationEstimated: true, directory: "products", files: ["IMG_6978.PNG"] },
+  { brand: "Nike", model: "Air Max", variant: "preto e vermelho", identificationEstimated: true, directory: "products", files: ["IMG_6979.PNG"] },
+  { brand: "Nike", model: "Air Max", variant: "preto e verde-limão", identificationEstimated: true, directory: "products", files: ["IMG_6980.PNG"] },
+  { brand: "Nike", model: "Air Max", variant: "rosa e preto", identificationEstimated: true, directory: "products", files: ["IMG_7233.PNG"] },
+  { brand: "Nike", model: "Air Max", variant: "vermelho e rosa", identificationEstimated: true, directory: "products", files: ["IMG_7234.PNG"] },
   { brand: "Nike", model: "Air Max", variant: "branco, cinza e lilás", identificationEstimated: true, files: ["62133b5e-ee79-4870-a890-be6e02754746.jpg"] },
   { brand: "Nike", model: "Air Max", variant: "branco, cinza, azul e laranja", identificationEstimated: true, files: ["7411022f-be0e-4f6c-86b0-c1d832c57d90.jpg"] },
   { brand: "Nike", model: "Air Max", variant: "rosa e branco", identificationEstimated: true, files: ["79a72c1e-7570-4501-a392-f79483e6917e.jpg"] },
@@ -123,15 +176,13 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     slug: "tenis-branco-detalhe-rosa",
     files: ["IMG_6968.PNG", "tenis-branco-detalhe-rosa.png"],
   },
-  { brand: "Adidas", model: "Adizero SL", variant: "preto e branco", slug: "adidas-adizero-sl", identificationEstimated: true, files: ["13ee729b-af96-49d3-b11b-718ba94d7f5b.jpg"] },
-  { brand: "Adidas", model: "Adizero SL", variant: "cinza e branco", identificationEstimated: true, files: ["17cc2e47-2376-4318-b03c-9ee708a3942d.jpg", "e0493c2f-af1b-4bf6-8183-d87fe0159b2a.jpg"] },
-  { brand: "Adidas", model: "Adizero SL", variant: "preto e cinza", identificationEstimated: true, files: ["2e470e0a-0933-4231-84b6-9376d257287a.jpg"] },
-  { brand: "Adidas", model: "Adizero SL", variant: "branco e preto", identificationEstimated: true, files: ["3a63f5fc-62de-47fc-b70c-610e3db6965d.jpg"] },
-  { brand: "Adidas", model: "Adizero SL", variant: "preto", identificationEstimated: true, files: ["b059761f-e41f-4cd4-87e2-103c0951010f.jpg"] },
-  { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "vermelho e preto", identificationEstimated: true, files: ["1aaac393-11db-4edd-a576-bacb54855d54.jpg", "21cd35e1-71d4-46d5-ac4d-3dac10737396.jpg"] },
-  { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "preto e branco", identificationEstimated: true, files: ["1f80eb8e-0b1f-4afa-b564-643ef47637e1.jpg"] },
+  { brand: "Adidas", model: "Adizero Adios Pro 4", variant: "preto e branco", files: ["13ee729b-af96-49d3-b11b-718ba94d7f5b.jpg"] },
+  { brand: "Adidas", model: "Adizero Adios Pro 4", variant: "cinza e branco", identificationEstimated: true, files: ["17cc2e47-2376-4318-b03c-9ee708a3942d.jpg", "e0493c2f-af1b-4bf6-8183-d87fe0159b2a.jpg"] },
+  { brand: "Adidas", model: "Adizero Adios Pro 4", variant: "preto e cinza", files: ["2e470e0a-0933-4231-84b6-9376d257287a.jpg"] },
+  { brand: "Adidas", model: "Adizero Adios Pro 4", variant: "branco e preto", identificationEstimated: true, files: ["3a63f5fc-62de-47fc-b70c-610e3db6965d.jpg"] },
+  { brand: "Adidas", model: "Adizero Adios Pro 4", variant: "preto", files: ["b059761f-e41f-4cd4-87e2-103c0951010f.jpg"] },
+  { brand: "Adidas", model: "Adizero Adios Pro 4", variant: "preto e branco", files: ["1f80eb8e-0b1f-4afa-b564-643ef47637e1.jpg"] },
   { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "branco, preto e vermelho", identificationEstimated: true, files: ["8b548771-7f99-418a-899b-6edf19167203.jpg"] },
-  { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "cinza e vermelho", identificationEstimated: true, files: ["932918c8-b68e-420c-9ddc-d184dcb38bb8.jpg"] },
   { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "preto e vermelho", identificationEstimated: true, files: ["96091bda-d4a3-400a-a856-75205881436f.jpg"] },
   { brand: "Adidas", model: "Adizero Adios Pro 5", variant: "azul e laranja", identificationEstimated: true, files: ["da9620a2-5262-494d-9440-848c2d2439ac.jpg"] },
   { brand: "Adidas", model: "Adizero Evo SL", variant: "roxo e laranja", identificationEstimated: true, files: ["1bfec3df-a1b4-492b-afb0-81a1d2b6f688.jpg"] },
@@ -147,13 +198,18 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
   { brand: "Adidas", model: "Adimatic", variant: "preto e branco", identificationEstimated: true, files: ["3fe7ac62-f04a-4dd9-bdc6-c867fe85c015.jpg", "67b731bc-6014-456c-95c6-8854856fb128.jpg", "cc0fbb41-a215-44b0-9247-7d5b4dbb21be.jpg", "da990bf4-9185-4d3c-9e2c-3501e03b87bd.jpg"] },
   { brand: "Adidas", model: "Adimatic", variant: "branco e azul", identificationEstimated: true, files: ["91403789-1144-42fe-bf1c-0998a1942926.jpg"] },
   { brand: "Adidas", model: "Adimatic", variant: "branco e preto", identificationEstimated: true, files: ["fb2bd792-22ac-42a9-b5db-294ec71a258e.jpg", "fcc5c532-6d58-4f0d-b61b-a642ca15aa9a.jpg"] },
-  { brand: "Adidas", model: "Samba OG", variant: "branco, preto e bege", slug: "adidas-samba-og", identificationEstimated: true, files: ["f499a244-00e2-4094-b481-58efdd8442b7.jpg"] },
-  { brand: "Mizuno", model: "Wave Rebellion Pro 2", variant: "sortido (azul, preto, branco e vermelho)", slug: "mizuno-wave-rebellion-pro-2", files: ["a523a1ce-eccb-4444-82de-4974abc5676e.jpg"] },
-  { brand: "RVCA", model: "Sandália de duas tiras", variant: "marrom", slug: "rvca-sandalia-duas-tiras", identificationEstimated: true, files: ["5e9c0778-b614-404c-9062-dfce9aa99776.jpg"] },
-  { brand: "RVCA", model: "Sandália de duas tiras", variant: "bege", identificationEstimated: true, files: ["b1659aa0-6fd3-4401-b4dd-dd80bb27d2e8.jpg"] },
-  { brand: "RVCA", model: "Sandália de duas tiras", variant: "preto", identificationEstimated: true, files: ["bfd44e49-6af3-4224-a769-1cc4cebbd3e4.jpg"] },
-  { brand: "Marca a confirmar", model: "Tênis casual de couro com cadarço", variant: "marrom", slug: "tenis-casual-couro-modelo-a-confirmar", identificationEstimated: true, files: ["1f33daf4-114a-434c-a088-eadbfd2f2602.jpg"] },
-  { brand: "Marca a confirmar", model: "Tênis casual de couro com cadarço", variant: "preto", identificationEstimated: true, files: ["d0c83a92-de65-49a1-91c6-fbd04c12f6bb.jpg"] },
+  { brand: "Adidas", model: "Forum Low", variant: "branco, preto e bege", slug: "adidas-forum-low", identificationEstimated: true, files: ["f499a244-00e2-4094-b481-58efdd8442b7.jpg"] },
+  { brand: "Veja", model: "Campo Suede", variant: "bege e branco", slug: "veja-campo-suede", directory: "products", files: ["43a1acbc-2c03-43f5-bda9-da6d77947ce3.jpg"] },
+  { brand: "Veja", model: "Campo Leather", variant: "branco e preto", slug: "veja-campo-leather", directory: "products", files: ["713c9a60-3cdd-46f8-8849-57393f07f213.jpg"] },
+  { brand: "Reserva", model: "Type-R Neo", variant: "cinza e azul", slug: "reserva-type-r-neo", directory: "products", files: ["IMG_0864.PNG"] },
+  { brand: "Reserva", model: "Type-R Neo", variant: "bege e branco", directory: "products", files: ["IMG_0865.PNG"] },
+  { brand: "Reserva", model: "Type-R Neo", variant: "azul e bege", directory: "products", files: ["IMG_0866.PNG"] },
+  { brand: "Puma", model: "Deviate Nitro Elite", variant: "laranja e rosa", slug: "puma-deviate-nitro-elite", identificationEstimated: true, directory: "products", files: ["7f0e7a3c-6b11-476c-9cd6-1ee3770f0c03.jpg"] },
+  { brand: "Reserva", model: "RSV Francisco Nobuck", variant: "marrom", slug: "reserva-rsv-francisco-nobuck", files: ["5e9c0778-b614-404c-9062-dfce9aa99776.jpg"] },
+  { brand: "Reserva", model: "RSV Francisco Nobuck", variant: "bege", files: ["b1659aa0-6fd3-4401-b4dd-dd80bb27d2e8.jpg"] },
+  { brand: "Reserva", model: "RSV Francisco Nobuck", variant: "preto", files: ["bfd44e49-6af3-4224-a769-1cc4cebbd3e4.jpg"] },
+  { brand: "Aramis", model: "Icon Signature", variant: "marrom", slug: "aramis-icon-signature", identificationEstimated: true, files: ["1f33daf4-114a-434c-a088-eadbfd2f2602.jpg"] },
+  { brand: "Aramis", model: "Icon Signature", variant: "preto", identificationEstimated: true, files: ["d0c83a92-de65-49a1-91c6-fbd04c12f6bb.jpg"] },
   { brand: "BOSS", model: "Tênis knit", variant: "branco", slug: "boss-tenis-casual", identificationEstimated: true, files: ["2eccd1c4-1011-46b8-99bb-b0389de69230.jpg", "ba7bc1e4-ec41-4246-b1cc-8ce458f5e023.jpg"] },
   { brand: "Aramis", model: "Mocassim", variant: "preto", slug: "aramis-mocassim-casual", identificationEstimated: true, files: ["52b5a46c-d62e-4c5c-ae36-106dce9e526c.jpg"] },
   { brand: "Marca a confirmar", model: "Mocassim", variant: "branco", slug: "mocassim-casual-modelo-a-confirmar", identificationEstimated: true, files: ["95680cc9-f88b-44cf-b06e-bfe5f5d9d285.jpg"] },
@@ -162,6 +218,22 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
   { brand: "Marca a confirmar", model: "Tênis slip-on com elástico lateral", variant: "preto", slug: "tenis-casual-preto-modelo-a-confirmar", identificationEstimated: true, files: ["1e1ebead-1621-4e19-8c2e-937637b67ef4.jpg"] },
   { brand: "Marca a confirmar", model: "Tênis de camurça com velcro", variant: "verde-acinzentado", slug: "tenis-casual-velcro-modelo-a-confirmar", identificationEstimated: true, files: ["a2dd5a0f-7f07-4ee8-bcf1-1d707f585a31.jpg"] },
   { brand: "Marca a confirmar", model: "Tênis slip-on de elástico cruzado", variant: "rosa e caramelo", slug: "tenis-casual-elastico-modelo-a-confirmar", identificationEstimated: true, files: ["d0f968d2-28ff-4fd2-9292-96b45f5eecb8.jpg"] },
+  { brand: "Osklen", model: "Ilhós", variant: "preto", slug: "osklen-ilhos", identificationEstimated: true, directory: "products", files: ["27476d83-8def-4126-b94f-046978e55ed6.jpg", "cafbc07b-dcdc-4d11-81fb-80e6b5113fd3.jpg"] },
+  { brand: "Osklen", model: "Hiker TRKK", variant: "bege", slug: "osklen-hiker-trkk", identificationEstimated: true, directory: "products", files: ["40c8807f-e9e8-4308-9e51-7c8cf9caeb88.jpg", "8dfe2e13-41f8-4f18-9968-e33cc35a5829.jpg"] },
+  { brand: "Osklen", model: "Hiker TRKK", variant: "cinza", slug: "osklen-hiker-trkk", identificationEstimated: true, directory: "products", files: ["ea177b0b-5b75-4df4-9c22-40f71d130d4e.jpg"] },
+  { brand: "Osklen", model: "Canvas AG Sneaker", variant: "off-white e preto", slug: "osklen-canvas-ag-sneaker", identificationEstimated: true, directory: "products", files: ["4b272d3c-dd14-4a4e-af45-b6b768cd1bac.jpg", "51f8de95-87a2-442f-858a-09b1107bc476.jpg", "55595e6d-de27-4853-99fc-c35bff89cda0.jpg", "f4a8e076-b2c5-44f9-ad4f-f1cfa5e054ab.jpg", "fe2245ad-b771-4c16-beed-fe323aeac6f6.jpg"] },
+  { brand: "Osklen", model: "Soho", variant: "off-white", slug: "osklen-soho", identificationEstimated: true, directory: "products", files: ["a2a5fd9d-c3d6-44d8-9207-00b7872c15de.jpg"] },
+  { brand: "On", model: "Cloudtilt", variant: "bege, amarelo e branco", slug: "on-cloudtilt", directory: "products", files: ["2b1858e7-b7ba-41c4-a40b-042b754b27be.jpg", "b2be000c-9303-4b33-8e4f-6c8ea26ac649.jpg"] },
+  { brand: "On", model: "Cloudtilt", variant: "branco e cinza-claro", slug: "on-cloudtilt", directory: "products", files: ["31e58959-9a62-4eb6-934c-54b43aa5cb67.jpg"] },
+  { brand: "On", model: "Cloudtilt", variant: "bege e cinza", slug: "on-cloudtilt", directory: "products", files: ["53102c16-654e-45d9-b2bd-cc6e3ffa0e7c.jpg"] },
+  { brand: "On", model: "Cloudtilt", variant: "preto e branco", slug: "on-cloudtilt", directory: "products", files: ["73f2f9dd-e267-4a26-bac3-595074bc9902.jpg"] },
+  { brand: "On", model: "Cloudtilt", variant: "cinza, vinho e coral", slug: "on-cloudtilt", directory: "products", files: ["8db1a652-10b2-448d-acf3-53f82481287d.jpg"] },
+  { brand: "On", model: "Cloudtilt", variant: "cinza e verde-água", slug: "on-cloudtilt", directory: "products", files: ["c1856111-538d-4df5-a6d7-edced323128e.jpg"] },
+  { brand: "On", model: "Cloudtilt", variant: "rosa e coral", slug: "on-cloudtilt", directory: "products", files: ["cb26e9f8-02df-43da-ad64-6cf0e4b8b073.jpg"] },
+  { brand: "On", model: "Cloudtilt", variant: "branco e cinza", slug: "on-cloudtilt", directory: "products", files: ["cc0e16bf-4ac9-452d-8821-7cc6630e3028.jpg"] },
+  { brand: "On", model: "Cloudtilt", variant: "cinza, verde e branco", slug: "on-cloudtilt", directory: "products", files: ["f80e64fb-facd-4074-ac53-2cec504aeeb2.jpg"] },
+  { brand: "On", model: "Cloudtilt", variant: "cinza-claro, verde e branco", slug: "on-cloudtilt", directory: "products", files: ["fec40457-df8b-41f8-9866-532d4d8395a1.jpg"] },
+  { brand: "On", model: "Cloudtilt", variant: "branco e lilás", slug: "on-cloudtilt", directory: "products", files: ["ffbd5bf9-99bd-409c-a721-d7f2f15eb98c.jpg"] },
 ];
 
 export function getPublicCatalogDescription(product: PublicCatalogProduct) {
@@ -215,7 +287,18 @@ export function getPublicCatalogProducts(
       variant = { color: item.variant, files: [] };
       product.variants.push(variant);
     }
-    variant.files.push(...item.files);
+    const directory: PublicCatalogFile["directory"] =
+      item.directory ?? "public";
+    variant.files.push(
+      ...item.files.map((filename) => ({
+        filename,
+        directory,
+        url:
+          item.directory === "products"
+            ? `/products/${filename}`
+            : `/${filename}`,
+      })),
+    );
   }
 
   return Array.from(products.values()).map((product) => ({
