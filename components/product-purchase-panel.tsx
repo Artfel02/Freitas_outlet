@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, Clock3, ShoppingBag } from "lucide-react";
+import { ArrowRight, Check, ShoppingBag } from "lucide-react";
 import { useCart } from "@/components/cart-provider";
 import type { StoreProduct } from "@/lib/products";
 
@@ -22,7 +22,7 @@ export function ProductPurchasePanel({
   const selectedColorSizes = product.sizes.filter(
     (size) => size.color === selectedColor,
   );
-  const availableSizes = selectedColorSizes.filter((size) => size.stock > 0);
+  const availableSizes = selectedColorSizes;
   const [selectedSizeId, setSelectedSizeId] = useState("");
   const [message, setMessage] = useState("");
 
@@ -69,11 +69,10 @@ export function ProductPurchasePanel({
         <div className="size-options">
           {selectedColorSizes.map((size) => (
             <button
-              className={`size-option${selectedSizeId === size.id ? " size-option-selected" : ""}${size.stock <= 0 ? " size-option-unavailable" : ""}`}
+              className={`size-option${selectedSizeId === size.id ? " size-option-selected" : ""}`}
               key={size.id}
               type="button"
-              disabled={size.stock <= 0}
-              aria-label={`Tamanho ${size.size}${size.stock <= 0 ? ", indisponível" : ""}`}
+              aria-label={`Tamanho ${size.size}, estoque ilimitado`}
               aria-pressed={selectedSizeId === size.id}
               onClick={() => {
                 setSelectedSizeId(size.id);
@@ -84,24 +83,16 @@ export function ProductPurchasePanel({
             </button>
           ))}
         </div>
-        {product.isPreview && (
-          <p className="size-picker-note">
-            Numerações disponíveis após confirmação do estoque.
-          </p>
-        )}
+        <p className="size-picker-note">Estoque ilimitado em todas as numerações.</p>
       </div>
 
       <div
-        className={`detail-availability${availableSizes.length ? " detail-availability-ready" : " detail-availability-pending"}`}
+        className="detail-availability detail-availability-ready"
         role="status"
       >
-        {availableSizes.length ? <Check size={16} /> : <Clock3 size={16} />}
+        <Check size={16} />
         <span>
-          {product.isPreview
-            ? "Preço e estoque aguardam confirmação."
-            : availableSizes.length
-              ? "Estoque atualizado para as numerações disponíveis."
-              : "Esta cor está sem estoque no momento."}
+          Disponível para envio · estoque ilimitado.
         </span>
       </div>
 

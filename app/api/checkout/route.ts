@@ -9,7 +9,7 @@ const checkoutSchema = z.object({
     .array(
       z.object({
         sizeId: z.string().min(1),
-        quantity: z.number().int().min(1).max(10),
+        quantity: z.number().int().min(1),
       }),
     )
     .min(1)
@@ -43,7 +43,6 @@ async function releaseOrderReservation(orderId: string) {
   await prisma.$transaction(async (transaction) => {
     const order = await transaction.order.findUnique({
       where: { id: orderId },
-      include: { items: true },
     });
     if (!order) return;
 
@@ -52,15 +51,6 @@ async function releaseOrderReservation(orderId: string) {
       data: { status: "CANCELLED" },
     });
     if (!cancelled.count) return;
-
-    for (const item of order.items) {
-      if (item.productSizeId) {
-        await transaction.productSize.update({
-          where: { id: item.productSizeId },
-          data: { stock: { increment: item.quantity } },
-        });
-      }
-    }
 
     await transaction.payment.update({
       where: { orderId },
@@ -147,30 +137,8 @@ export async function POST(request: Request) {
             409,
           );
         }
-        if (size.stock < requested.quantity) {
-          throw new CheckoutError(
-            `Estoque insuficiente para ${size.product.brand} ${size.product.name}, tamanho ${size.size}.`,
-            409,
-          );
-        }
         return { requested, size };
       });
-
-      for (const { requested, size } of verifiedItems) {
-        const reservation = await transaction.productSize.updateMany({
-          where: {
-            id: size.id,
-            stock: { gte: requested.quantity },
-          },
-          data: { stock: { decrement: requested.quantity } },
-        });
-        if (!reservation.count) {
-          throw new CheckoutError(
-            `O estoque do tamanho ${size.size} acabou. Atualize a sacola.`,
-            409,
-          );
-        }
-      }
 
       const subtotalCents = verifiedItems.reduce(
         (sum, { requested, size }) =>

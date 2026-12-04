@@ -62,7 +62,7 @@ try {
   await prisma.productImage.upsert({
     where: { id: "seed-tenis-branco-detalhe-rosa" },
     update: {
-      url: "/tenis-branco-detalhe-rosa.png",
+      url: "/nike-air-max-branco-lilas-e-rosa-002.png",
       alt: "Tênis branco com detalhe rosa ao lado da caixa",
       sortOrder: 0,
       isPrimary: true,
@@ -70,7 +70,7 @@ try {
     create: {
       id: "seed-tenis-branco-detalhe-rosa",
       productId: product.id,
-      url: "/tenis-branco-detalhe-rosa.png",
+      url: "/nike-air-max-branco-lilas-e-rosa-002.png",
       alt: "Tênis branco com detalhe rosa ao lado da caixa",
       sortOrder: 0,
       isPrimary: true,
@@ -230,6 +230,13 @@ try {
         isNewRelease: false,
         isActive: false,
         categoryId: catalogCategory.id,
+      },
+    });
+
+    await prisma.productImage.deleteMany({
+      where: {
+        productId: importedProduct.id,
+        id: { startsWith: "public-" },
       },
     });
 

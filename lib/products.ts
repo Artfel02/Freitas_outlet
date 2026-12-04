@@ -42,6 +42,7 @@ function toStoreProduct(
 ): StoreProduct {
   return {
     ...product,
+    sizes: product.sizes.map((size) => ({ ...size, stock: Number.MAX_SAFE_INTEGER })),
     price: product.price.toNumber(),
     compareAtPrice: product.compareAtPrice?.toNumber() ?? null,
     isPreview,
@@ -77,7 +78,7 @@ function getPublicCatalogProducts(filters: ProductFilters = {}): StoreProduct[] 
           id: `public-size-${item.slug}-${variant.color}-${size}`,
           size,
           color: variant.color,
-          stock: 0,
+          stock: Number.MAX_SAFE_INTEGER,
         })),
       ),
     }))
@@ -132,7 +133,6 @@ async function queryProducts(
         orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
       },
       sizes: {
-        ...(includeInactive ? {} : { where: { stock: { gt: 0 } } }),
         orderBy: { size: "asc" },
       },
     },

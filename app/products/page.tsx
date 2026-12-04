@@ -9,6 +9,17 @@ export const metadata = {
 
 export default async function ProductsPage() {
   const products = await getProducts({ limit: 49 });
+  const productsByBrand = new Map<string, typeof products>();
+
+  for (const product of products) {
+    const brandProducts = productsByBrand.get(product.brand) ?? [];
+    brandProducts.push(product);
+    productsByBrand.set(product.brand, brandProducts);
+  }
+
+  const brandGroups = Array.from(productsByBrand.entries()).sort(([brandA], [brandB]) =>
+    brandA.localeCompare(brandB, "pt-BR"),
+  );
 
   return (
     <main className="catalog-page catalog-page-simple">
@@ -28,9 +39,19 @@ export default async function ProductsPage() {
           <Link href="/cart">Sacola</Link>
         </div>
         {products.length ? (
-          <div className="product-grid catalog-product-grid">
-            {products.map((product, index) => (
-              <ProductCard key={product.id} product={product} index={index} />
+          <div className="catalog-brand-groups">
+            {brandGroups.map(([brand, brandProducts]) => (
+              <section className="catalog-brand-group" key={brand} aria-labelledby={`brand-${brand}`}>
+                <header className="catalog-brand-heading">
+                  <h2 id={`brand-${brand}`}>{brand}</h2>
+                  <span>{brandProducts.length} {brandProducts.length === 1 ? "modelo" : "modelos"}</span>
+                </header>
+                <div className="product-grid catalog-product-grid">
+                  {brandProducts.map((product, index) => (
+                    <ProductCard key={product.id} product={product} index={index} />
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         ) : (

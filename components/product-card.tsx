@@ -24,7 +24,7 @@ export function ProductCard({ product, index, dark = false }: ProductCardProps) 
   const selectedColorSizes = product.sizes.filter(
     (size) => size.color === (selectedColor || null),
   );
-  const availableSizes = selectedColorSizes.filter((size) => size.stock > 0);
+  const availableSizes = selectedColorSizes;
 
   return (
     <article className={`product-card${dark ? " product-card-dark" : ""}`}>
@@ -97,11 +97,7 @@ export function ProductCard({ product, index, dark = false }: ProductCardProps) 
         </label>
       )}
       <p className="product-size-note">
-        {product.isPreview
-          ? `Numerações ${Array.from(new Set(selectedColorSizes.map((size) => size.size))).join(", ")} · estoque em breve`
-          : availableSizes.length
-          ? `${availableSizes.length} numerações disponíveis`
-          : "Em breve"}
+        {`${availableSizes.length} numerações · estoque ilimitado`}
       </p>
     </article>
   );

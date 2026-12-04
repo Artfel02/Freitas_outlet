@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
@@ -9,46 +8,6 @@ import { formatPrice } from "@/lib/format";
 
 export function CartView() {
   const { items, subtotal, updateQuantity, removeItem } = useCart();
-  const [email, setEmail] = useState("");
-  const [checkoutError, setCheckoutError] = useState("");
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
-
-  async function startCheckout(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setCheckoutError("");
-    setIsCheckingOut(true);
-
-    try {
-      const response = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email,
-          items: items.map((item) => ({
-            sizeId: item.sizeId,
-            quantity: item.quantity,
-          })),
-        }),
-      });
-      const result = (await response.json()) as {
-        url?: string;
-        error?: string;
-      };
-
-      if (!response.ok || !result.url) {
-        setCheckoutError(result.error ?? "Não foi possível iniciar o pagamento.");
-        return;
-      }
-
-      window.location.assign(result.url);
-    } catch (error) {
-      console.error("Falha ao iniciar o checkout da Stripe.", error);
-      setCheckoutError("Não foi possível conectar ao checkout. Tente novamente.");
-    } finally {
-      setIsCheckingOut(false);
-    }
-  }
-
   if (!items.length) {
     return (
       <div className="cart-empty">
@@ -103,7 +62,6 @@ export function CartView() {
                 <button
                   type="button"
                   aria-label={`Aumentar quantidade de ${item.name}`}
-                  disabled={item.quantity >= item.stock}
                   onClick={() => updateQuantity(item.key, item.quantity + 1)}
                 >
                   <Plus size={13} />
@@ -142,30 +100,9 @@ export function CartView() {
           <span>Total</span>
           <strong>{formatPrice(subtotal)}</strong>
         </div>
-        <form className="cart-checkout-form" onSubmit={startCheckout}>
-          <label htmlFor="checkout-email">E-mail para o pedido</label>
-          <input
-            id="checkout-email"
-            autoComplete="email"
-            type="email"
-            required
-            maxLength={254}
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-          <button
-            className="button button-dark"
-            type="submit"
-            disabled={isCheckingOut}
-          >
-            {isCheckingOut ? "Conectando à Stripe..." : "Pagar com Stripe"}
-          </button>
-          {checkoutError && (
-            <p className="checkout-error" role="alert">
-              {checkoutError}
-            </p>
-          )}
-        </form>
+        <Link className="button button-dark cart-payment-link" href="/checkout">
+          Ir para pagamento
+        </Link>
         <p className="cart-checkout-note">
           Pagamento seguro com cartão ou Pix. Endereço de entrega coletado pela
           Stripe; frete grátis.

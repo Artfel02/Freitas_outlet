@@ -119,20 +119,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const key = `${line.productId}:${line.sizeId}${line.color ? `:${line.color}` : ""}`;
         const current = getSnapshot();
         const existing = current.find((item) => item.key === key);
-        const reserved = current
-          .filter(
-            (item) =>
-              item.productId === line.productId && item.sizeId === line.sizeId,
-          )
-          .reduce((sum, item) => sum + item.quantity, 0);
-        if (reserved >= line.stock) {
-          return { ok: false, message: "Você já adicionou todo o estoque disponível." };
-        }
-
         const next = existing
           ? current.map((item) =>
               item.key === key
-                ? { ...item, quantity: Math.min(item.quantity + 1, line.stock) }
+                ? { ...item, quantity: item.quantity + 1 }
                 : item,
             )
           : [...current, { ...line, key, quantity: 1 }];
@@ -146,29 +136,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const item = current.find((line) => line.key === key);
         if (!item) return;
 
-        const reservedByOthers = current
-          .filter(
-            (line) =>
-              line.key !== key &&
-              line.productId === item.productId &&
-              line.sizeId === item.sizeId,
-          )
-          .reduce((sum, line) => sum + line.quantity, 0);
-        const maximum = Math.max(0, item.stock - reservedByOthers);
-        const next =
-          maximum === 0
-            ? current.filter((line) => line.key !== key)
-            : current.map((line) =>
-                line.key === key
-                  ? {
-                      ...line,
-                      quantity: Math.max(
-                        1,
-                        Math.min(maximum, Math.floor(quantity)),
-                      ),
-                    }
-                  : line,
-              );
+        const next = current.map((line) =>
+          line.key === key
+            ? { ...line, quantity: Math.max(1, Math.floor(quantity)) }
+            : line,
+        );
         saveCart(next);
       },
       removeItem(key) {

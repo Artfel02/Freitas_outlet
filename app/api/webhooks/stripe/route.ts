@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { Prisma } from "@/app/generated/prisma/client";
 import { getPrisma } from "@/lib/db/prisma";
 import { getStripe } from "@/lib/stripe";
+import { sendPaidOrderToWhatsApp } from "@/lib/whatsapp";
 
 export const runtime = "nodejs";
 
@@ -28,7 +29,7 @@ async function updateCompletedCheckout(
       : undefined;
   const isPaid = isAsyncPaymentSuccess || session.payment_status === "paid";
 
-  await getPrisma().$transaction(async (transaction) => {
+  return getPrisma().$transaction(async (transaction) => {
     const order = await transaction.order.findUnique({
       where: { id: orderId },
       select: { id: true, email: true },
@@ -36,6 +37,15 @@ async function updateCompletedCheckout(
     if (!order) {
       throw new Error(`Pedido ${orderId} não foi encontrado para a sessão Stripe.`);
     }
+
+    const paymentBeforeUpdate = await transaction.payment.findUnique({
+      where: { orderId },
+      select: { rawStatus: true },
+    });
+    const previousRawStatus = paymentBeforeUpdate?.rawStatus as
+      | { whatsappNotification?: unknown }
+      | null;
+    const notificationSent = previousRawStatus?.whatsappNotification === "sent";
 
     await transaction.order.update({
       where: { id: orderId },
@@ -59,11 +69,36 @@ async function updateCompletedCheckout(
           sessionId: session.id,
           sessionStatus: session.status,
           paymentStatus: session.payment_status,
+          ...(notificationSent ? { whatsappNotification: "sent" } : {}),
         },
         approvedAt: isPaid ? new Date() : null,
       },
     });
+    return isPaid && !notificationSent;
   });
+}
+
+async function markWhatsAppNotification(orderId: string, status: "sent" | "failed") {
+  const prisma = getPrisma();
+  const payment = await prisma.payment.findUnique({
+    where: { orderId },
+    select: { rawStatus: true },
+  });
+  const rawStatus = payment?.rawStatus as Record<string, unknown> | null;
+  await prisma.payment.update({
+    where: { orderId },
+    data: { rawStatus: { ...(rawStatus ?? {}), whatsappNotification: status } },
+  });
+}
+
+async function notifyOwner(orderId: string) {
+  try {
+    await sendPaidOrderToWhatsApp(orderId);
+    await markWhatsAppNotification(orderId, "sent");
+  } catch (error) {
+    await markWhatsAppNotification(orderId, "failed");
+    throw error;
+  }
 }
 
 async function cancelPendingCheckout(session: Stripe.Checkout.Session, eventType: string) {
@@ -74,7 +109,6 @@ async function cancelPendingCheckout(session: Stripe.Checkout.Session, eventType
   await prisma.$transaction(async (transaction) => {
     const order = await transaction.order.findUnique({
       where: { id: orderId },
-      include: { items: true },
     });
     if (!order) {
       throw new Error(`Pedido ${orderId} não foi encontrado para a sessão Stripe.`);
@@ -85,15 +119,6 @@ async function cancelPendingCheckout(session: Stripe.Checkout.Session, eventType
       data: { status: "CANCELLED" },
     });
     if (!cancelled.count) return;
-
-    for (const item of order.items) {
-      if (item.productSizeId) {
-        await transaction.productSize.update({
-          where: { id: item.productSizeId },
-          data: { stock: { increment: item.quantity } },
-        });
-      }
-    }
 
     await transaction.payment.update({
       where: { orderId },
@@ -143,9 +168,13 @@ export async function POST(request: Request) {
   try {
     const session = event.data.object as Stripe.Checkout.Session;
     if (event.type === "checkout.session.completed") {
-      await updateCompletedCheckout(session, false);
+      if (await updateCompletedCheckout(session, false)) {
+        await notifyOwner(session.metadata!.orderId!);
+      }
     } else if (event.type === "checkout.session.async_payment_succeeded") {
-      await updateCompletedCheckout(session, true);
+      if (await updateCompletedCheckout(session, true)) {
+        await notifyOwner(session.metadata!.orderId!);
+      }
     } else if (
       event.type === "checkout.session.expired" ||
       event.type === "checkout.session.async_payment_failed"
