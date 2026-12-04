@@ -58,6 +58,7 @@ export const PUBLIC_CATALOG_RETIRED_PRODUCT_SLUGS = [
   "mizuno-wave-rebellion-pro-2",
   "adidas-samba-og",
   "adidas-casual-retro",
+  
   "veja-tenis-casual-v-lateral",
   "rvca-sandalia-duas-tiras",
   "tenis-casual-couro-modelo-a-confirmar",
