@@ -20,6 +20,26 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString }),
 });
 
+async function listPublicImagePaths(
+  directory: string,
+  parent = "",
+): Promise<string[]> {
+  const entries = await readdir(resolve(directory, parent), {
+    withFileTypes: true,
+  });
+  const nested = await Promise.all(
+    entries.map(async (entry) => {
+      const relativePath = parent ? `${parent}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) return listPublicImagePaths(directory, relativePath);
+      return /\.(jpe?g|png|webp|gif|avif)$/i.test(entry.name)
+        ? [relativePath]
+        : [];
+    }),
+  );
+
+  return nested.flat();
+}
+
 async function main() {
 try {
   const category = await prisma.category.upsert({
@@ -62,7 +82,7 @@ try {
   await prisma.productImage.upsert({
     where: { id: "seed-tenis-branco-detalhe-rosa" },
     update: {
-      url: "/nike-air-max-branco-lilas-e-rosa-002.png",
+      url: "/catalogo/nike/air-max/nike-air-max-branco-lilas-e-rosa-002.png",
       alt: "Tênis branco com detalhe rosa ao lado da caixa",
       sortOrder: 0,
       isPrimary: true,
@@ -70,7 +90,7 @@ try {
     create: {
       id: "seed-tenis-branco-detalhe-rosa",
       productId: product.id,
-      url: "/nike-air-max-branco-lilas-e-rosa-002.png",
+      url: "/catalogo/nike/air-max/nike-air-max-branco-lilas-e-rosa-002.png",
       alt: "Tênis branco com detalhe rosa ao lado da caixa",
       sortOrder: 0,
       isPrimary: true,
@@ -94,67 +114,33 @@ try {
 
   const publicCatalog = PUBLIC_CATALOG;
 
-  const publicImages = (await readdir(resolve(process.cwd(), "public")))
-    .filter((filename) => /\.(jpe?g|png)$/i.test(filename))
-    .sort();
-  const publicProductImages = (
-    await readdir(resolve(process.cwd(), "public", "products"))
-  )
-    .filter((filename) => /\.(jpe?g|png)$/i.test(filename))
-    .sort();
+  const publicImages = (
+    await listPublicImagePaths(resolve(process.cwd(), "public"))
+  ).sort();
   const groupedCatalog = getPublicCatalogProducts(publicCatalog);
   const catalogFiles = groupedCatalog.flatMap((item) =>
     item.variants.flatMap((variant) => variant.files),
   );
   const catalogImages = catalogFiles
-    .filter((file) => file.directory === "public")
-    .map((file) => file.filename)
+    .map((file) => file.url.replace(/^\//, ""))
     .sort();
-  const catalogProductImages = catalogFiles
-    .filter((file) => file.directory === "products")
-    .map((file) => file.filename)
-    .sort();
-  const ignoredImages = new Set(PUBLIC_CATALOG_IGNORED_FILES);
-  const ignoredProductImages = new Set(PUBLIC_PRODUCTS_IGNORED_FILES);
+  const ignoredImages = new Set([
+    ...PUBLIC_CATALOG_IGNORED_FILES,
+    ...PUBLIC_PRODUCTS_IGNORED_FILES,
+  ]);
   const unregisteredImages = publicImages.filter(
-    (filename) =>
-      !catalogImages.includes(filename) && !ignoredImages.has(filename),
+    (imagePath) =>
+      !catalogImages.includes(imagePath) && !ignoredImages.has(imagePath),
   );
-  const unregisteredProductImages = publicProductImages.filter(
-    (filename) =>
-      !catalogProductImages.includes(filename) &&
-      !catalogImages.includes(filename) &&
-      !ignoredProductImages.has(filename),
-  );
-  const missingImages = catalogImages.filter(
-    (filename) => !publicImages.includes(filename),
-  );
-  const missingIgnoredImages = PUBLIC_CATALOG_IGNORED_FILES.filter(
-    (filename) => !publicImages.includes(filename),
-  );
-  const missingProductImages = catalogProductImages.filter(
-    (filename) => !publicProductImages.includes(filename),
-  );
-  const missingIgnoredProductImages = PUBLIC_PRODUCTS_IGNORED_FILES.filter(
-    (filename) => !publicProductImages.includes(filename),
+  const missingImages = [...catalogImages, ...ignoredImages].filter(
+    (imagePath) => !publicImages.includes(imagePath),
   );
 
-  if (
-    unregisteredImages.length ||
-    unregisteredProductImages.length ||
-    missingImages.length ||
-    missingIgnoredImages.length ||
-    missingProductImages.length ||
-    missingIgnoredProductImages.length
-  ) {
+  if (unregisteredImages.length || missingImages.length) {
     throw new Error(
       `A importação de fotos não corresponde à pasta public. ` +
-        `Sem cadastro em public: ${unregisteredImages.join(", ")}. ` +
-        `Sem cadastro em public/products: ${unregisteredProductImages.join(", ")}. ` +
-        `Arquivos ausentes em public: ${missingImages.join(", ")}. ` +
-        `Arquivos ignorados ausentes em public: ${missingIgnoredImages.join(", ")}. ` +
-        `Arquivos ausentes em public/products: ${missingProductImages.join(", ")}. ` +
-        `Arquivos ignorados ausentes em public/products: ${missingIgnoredProductImages.join(", ")}.`,
+        `Sem cadastro: ${unregisteredImages.join(", ")}. ` +
+        `Arquivos ausentes: ${missingImages.join(", ")}.`,
     );
   }
 

@@ -1301,6 +1301,33 @@ input:focus-visible {
   row-gap: 36px;
 }
 
+.catalog-loading-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px 20px;
+}
+
+.catalog-loading-card {
+  min-width: 0;
+}
+
+.catalog-loading-image {
+  aspect-ratio: 1 / 1;
+  background: #f0f0ed;
+}
+
+.catalog-loading-line {
+  width: 68%;
+  height: 9px;
+  margin-top: 12px;
+  background: #f0f0ed;
+}
+
+.catalog-loading-line-short {
+  width: 34%;
+  margin-top: 16px;
+}
+
 .catalog-brand-groups {
   display: grid;
   gap: 48px;
@@ -2066,6 +2093,11 @@ button.size-option:disabled:hover {
 
   .catalog-product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .catalog-loading-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px 12px;
   }
 }
 

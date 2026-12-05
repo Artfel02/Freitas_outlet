@@ -1,6 +1,15 @@
 import Link from "next/link";
+import { unstable_cache } from "next/cache";
 import { ProductCard } from "@/components/product-card";
 import { getProducts } from "@/lib/products";
+
+export const dynamic = "force-dynamic";
+
+const getCachedCatalogProducts = unstable_cache(
+  () => getProducts({ limit: 49 }),
+  ["public-catalog-products-v2"],
+  { revalidate: 60 },
+);
 
 export const metadata = {
   title: "Tênis | Freitas Outlet",
@@ -8,7 +17,7 @@ export const metadata = {
 };
 
 export default async function ProductsPage() {
-  const products = await getProducts({ limit: 49 });
+  const products = await getCachedCatalogProducts();
   const productsByBrand = new Map<string, typeof products>();
 
   for (const product of products) {
@@ -19,6 +28,9 @@ export default async function ProductsPage() {
 
   const brandGroups = Array.from(productsByBrand.entries()).sort(([brandA], [brandB]) =>
     brandA.localeCompare(brandB, "pt-BR"),
+  );
+  const firstVisibleProducts = new Set(
+    brandGroups.flatMap(([, brandProducts]) => brandProducts).slice(0, 4).map((product) => product.id),
   );
 
   return (
@@ -48,7 +60,12 @@ export default async function ProductsPage() {
                 </header>
                 <div className="product-grid catalog-product-grid">
                   {brandProducts.map((product, index) => (
-                    <ProductCard key={product.id} product={product} index={index} />
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      index={index}
+                      eager={firstVisibleProducts.has(product.id)}
+                    />
                   ))}
                 </div>
               </section>

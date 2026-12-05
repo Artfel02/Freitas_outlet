@@ -36,12 +36,30 @@ type ProductFilters = {
   limit?: number;
 };
 
+const publicCatalogImagesBySlug = new Map(
+  groupPublicCatalog().map((item) => [
+    item.slug,
+    item.variants.flatMap((variant, variantIndex) =>
+      variant.files.map((file, fileIndex) => ({
+        id: `public-image-${file.filename}`,
+        url: file.url,
+        alt: `${item.brand} ${item.name} - ${variant.color}`,
+        color: variant.color,
+        isPrimary: variantIndex === 0 && fileIndex === 0,
+      })),
+    ),
+  ]),
+);
+
 function toStoreProduct(
   product: Awaited<ReturnType<typeof queryProducts>>[number],
   isPreview = false,
 ): StoreProduct {
   return {
     ...product,
+    images: isPreview
+      ? publicCatalogImagesBySlug.get(product.slug) ?? product.images
+      : product.images,
     sizes: product.sizes.map((size) => ({ ...size, stock: Number.MAX_SAFE_INTEGER })),
     price: product.price.toNumber(),
     compareAtPrice: product.compareAtPrice?.toNumber() ?? null,
