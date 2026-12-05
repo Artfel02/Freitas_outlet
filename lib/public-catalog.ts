@@ -82,6 +82,8 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
   {
     brand: "Adidas",
     model: "Adimatic",
+
+    
     variant: "cinza e preto",
     directory: "catalogo/adidas/adimatic",
     slug: "adidas-originals-casual",
